@@ -1,0 +1,7 @@
+{
+  "extends": ["expo", "eslint:recommended"],
+  "rules": {
+    "no-console": "warn",
+    "react/prop-types": "off"
+  }
+}
