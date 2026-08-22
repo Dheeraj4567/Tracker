@@ -23,8 +23,7 @@ export const useAuthStore = create((set) => ({
       } else {
         set({ isLoading: false });
       }
-    } catch (error) {
-      console.error('Failed to load auth:', error);
+    } catch {
       set({ isLoading: false });
     }
   },

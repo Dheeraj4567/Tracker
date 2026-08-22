@@ -65,7 +65,7 @@ const AppNavigator = () => {
 
   useEffect(() => {
     loadAuth();
-  }, []);
+  }, [loadAuth]);
 
   if (isLoading) {
     return null;

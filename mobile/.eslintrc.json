@@ -1,7 +1,10 @@
 {
-  "extends": ["expo", "eslint:recommended"],
+  "extends": ["expo", "eslint:recommended", "plugin:jest/recommended"],
   "rules": {
     "no-console": "warn",
     "react/prop-types": "off"
-  }
+  },
+  "plugins": [
+    "jest"
+  ]
 }

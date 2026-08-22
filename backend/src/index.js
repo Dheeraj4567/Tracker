@@ -46,10 +46,12 @@ app.use(`/api/${API_VERSION}/google-fit`, googleFitRoutes);
 
 app.use(errorHandler);
 
-app.listen(PORT, () => {
-  logger.info(`🚀 Gym Tracker API server running on port ${PORT}`);
-  logger.info(`📊 Environment: ${process.env.NODE_ENV}`);
-  logger.info(`🔗 Health check: http://localhost:${PORT}/health`);
-});
+if (process.env.NODE_ENV !== 'test') {
+  app.listen(PORT, () => {
+    logger.info('Gym Tracker API server running on port ' + PORT);
+    logger.info('Environment: ' + (process.env.NODE_ENV || 'development'));
+    logger.info('Health check: http://localhost:' + PORT + '/health');
+  });
+}
 
 export default app;

@@ -9,7 +9,8 @@ const Button = ({
   variant = 'primary',
   loading = false,
   disabled = false,
-  style,
+  accessibilityLabel,
+  buttonStyle,
   textStyle,
 }) => {
   const buttonStyles = [
@@ -18,7 +19,7 @@ const Button = ({
     variant === 'secondary' && styles.secondaryButton,
     variant === 'outline' && styles.outlineButton,
     (disabled || loading) && styles.disabledButton,
-    style,
+    buttonStyle,
   ];
 
   const textStyles = [
@@ -36,6 +37,8 @@ const Button = ({
       onPress={onPress}
       disabled={disabled || loading}
       activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel || title}
     >
       {loading ? (
         <ActivityIndicator color={variant === 'primary' ? colors.white : colors.primary} />

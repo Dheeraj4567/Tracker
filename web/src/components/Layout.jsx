@@ -1,64 +1,69 @@
-import { Outlet, Link, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
+import { authAPI } from '../services/api';
 import { Home, Scale, Utensils, Dumbbell, BarChart3, Settings, LogOut } from 'lucide-react';
+
+const navItems = [
+  { path: '/', icon: Home, label: 'Dashboard' },
+  { path: '/weight', icon: Scale, label: 'Weight' },
+  { path: '/meals', icon: Utensils, label: 'Meals' },
+  { path: '/workouts', icon: Dumbbell, label: 'Workouts' },
+  { path: '/analytics', icon: BarChart3, label: 'Analytics' },
+  { path: '/settings', icon: Settings, label: 'Settings' },
+];
 
 const Layout = () => {
   const navigate = useNavigate();
-  const { user, logout } = useAuthStore();
+  const user = useAuthStore((state) => state.user);
+  const logout = useAuthStore((state) => state.logout);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await authAPI.logout();
+    } catch {
+      // Local sign-out must always complete.
+    }
     logout();
     navigate('/login');
   };
 
-  const navItems = [
-    { path: '/', icon: Home, label: 'Dashboard' },
-    { path: '/weight', icon: Scale, label: 'Weight' },
-    { path: '/meals', icon: Utensils, label: 'Meals' },
-    { path: '/workouts', icon: Dumbbell, label: 'Workouts' },
-    { path: '/analytics', icon: BarChart3, label: 'Analytics' },
-    { path: '/settings', icon: Settings, label: 'Settings' },
-  ];
-
   return (
-    <div className="flex h-screen bg-gray-50">
-      {/* Sidebar */}
-      <aside className="w-64 bg-white shadow-lg">
-        <div className="p-6">
-          <h1 className="text-2xl font-bold text-primary">Gym Tracker</h1>
-          <p className="text-sm text-gray-600 mt-1">{user?.name}</p>
+    <div className="flex min-h-screen text-bone">
+      <aside className="sidebar-shell relative hidden w-[275px] shrink-0 flex-col p-6 lg:flex">
+        <div className="relative z-10 flex h-full flex-col">
+          <div>
+            <p className="eyebrow">Performance OS</p>
+            <h1 className="mt-3 font-display text-[clamp(1.8rem,4vw,2.4rem)] leading-[0.9] tracking-tight text-white">
+              PULSE<span className="text-volt">/</span>FORGE
+            </h1>
+          </div>
+          <p className="mt-5 border-l border-volt/50 pl-3 text-sm leading-relaxed text-mist">{user?.name ?? 'Athlete'}</p>
         </div>
-        
-        <nav className="mt-6">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                className="flex items-center px-6 py-3 text-gray-700 hover:bg-gray-100 hover:text-primary transition-colors"
-              >
-                <Icon className="w-5 h-5 mr-3" />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+        <nav className="relative z-10 mt-10 grid gap-1.5">
+          {navItems.map(({ path, icon: Icon, label }) => (
+            <NavLink key={path} to={path} end={path === '/'} className={({ isActive }) => `nav-link group${isActive ? ' is-active' : ''}`}>
+              <Icon className="relative z-10 h-[18px] w-[18px] transition-transform duration-300 group-hover:-rotate-6" />
+              <span className="relative z-10">{label}</span>
+            </NavLink>
+          ))}
         </nav>
-
-        <div className="absolute bottom-0 w-64 p-6">
-          <button
-            onClick={handleLogout}
-            className="flex items-center w-full px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-          >
-            <LogOut className="w-5 h-5 mr-3" />
-            <span>Logout</span>
+        <div className="sticky bottom-0 mt-auto pt-6">
+          <button type="button" onClick={handleLogout} className="flex min-h-11 w-full items-center gap-3 rounded-xl border border-flare/20 px-4 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-flare transition-colors hover:bg-flare/10">
+            <LogOut className="h-[18px] w-[18px]" />
+            Logout
           </button>
         </div>
       </aside>
-
-      {/* Main content */}
-      <main className="flex-1 overflow-y-auto">
-        <div className="container mx-auto px-6 py-8">
+      <main className="min-w-0 flex-1">
+        <div className="mx-auto w-full max-w-7xl px-5 pb-24 pt-7 sm:px-8 lg:pt-12">
+          <nav className="mobile-nav lg:hidden" aria-label="Primary">
+            {navItems.map(({ path, icon: Icon, label }) => (
+              <NavLink key={path} to={path} end={path === '/'} className={({ isActive }) => `nav-link shrink-0 px-3${isActive ? ' is-active' : ''}`}>
+                <Icon className="relative z-10 h-4 w-4" />
+                <span className="relative z-10">{label}</span>
+              </NavLink>
+            ))}
+          </nav>
           <Outlet />
         </div>
       </main>

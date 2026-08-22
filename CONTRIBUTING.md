@@ -213,6 +213,6 @@ By contributing, you agree that your contributions will be licensed under the MI
 Contributors will be acknowledged in:
 - README.md
 - Release notes
-- Contributors page (coming soon)
+- Release announcements
 
-Thank you for contributing! 🎉
+Thank you for contributing!

@@ -7,16 +7,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        primary: {
-          DEFAULT: '#3B82F6',
-          dark: '#2563EB',
-          light: '#60A5FA',
-        },
-        secondary: {
-          DEFAULT: '#8B5CF6',
-          dark: '#7C3AED',
-          light: '#A78BFA',
-        },
+        ink: 'var(--ink)',
+        coal: 'var(--coal)',
+        bone: 'var(--bone)',
+        mist: 'var(--mist)',
+        volt: 'var(--volt)',
+        flare: 'var(--flare)',
+        line: 'var(--line)',
       },
     },
   },
