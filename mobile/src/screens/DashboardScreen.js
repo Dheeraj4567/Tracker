@@ -9,12 +9,14 @@ const DashboardScreen = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
+  const [error, setError] = useState('');
+
   const fetchDashboard = async () => {
     try {
       const response = await analyticsAPI.getDashboard();
       setDashboard(response.data.data);
-    } catch (error) {
-      console.error('Failed to fetch dashboard:', error);
+    } catch {
+      setError('Dashboard unavailable');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -38,12 +40,15 @@ const DashboardScreen = () => {
     );
   }
 
+
   return (
     <ScrollView
       style={styles.container}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
     >
       <Text style={styles.title}>Today's Summary</Text>
+
+      {error ? <Text style={styles.cardSubtitle}>{error}</Text> : null}
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Steps</Text>

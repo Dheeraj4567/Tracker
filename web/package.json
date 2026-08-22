@@ -9,6 +9,9 @@
     "lint": "eslint . --ext js,jsx",
     "test": "vitest"
   },
+  "imports": {
+    "#src/*": "./src/*"
+  },
   "dependencies": {
     "react": "^18.2.0",
     "react-dom": "^18.2.0",

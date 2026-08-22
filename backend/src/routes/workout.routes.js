@@ -1,5 +1,5 @@
 import express from 'express';
-import { body } from 'express-validator';
+import { body, query } from 'express-validator';
 import { validate } from '../middleware/validator.js';
 import { authenticate } from '../middleware/auth.js';
 import {
@@ -16,16 +16,26 @@ router.use(authenticate);
 router.post(
   '/',
   [
-    body('exercise_type').notEmpty().trim(),
-    body('duration').isInt({ min: 1 }),
+    body('exercise_type').isString().trim().isLength({ min: 1, max: 80 }),
+    body('duration').isInt({ min: 1, max: 1440 }),
     body('intensity').optional().isIn(['low', 'moderate', 'high', 'extreme']),
-    body('date').optional().isDate(),
+    body('date').optional().isISO8601(),
+    body('notes').optional().isString().trim().isLength({ max: 500 }),
     validate
   ],
   logWorkout
 );
 
-router.get('/', getWorkouts);
+router.get(
+  '/',
+  [
+    query('startDate').optional().isISO8601(),
+    query('endDate').optional().isISO8601(),
+    query('limit').optional().isInt({ min: 1, max: 365 }),
+    validate
+  ],
+  getWorkouts
+);
 
 router.post('/calculate-calories', calculateCalories);
 

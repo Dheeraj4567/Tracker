@@ -10,8 +10,8 @@ router.post(
   '/signup',
   [
     body('email').isEmail().normalizeEmail(),
-    body('password').isLength({ min: 8 }),
-    body('name').notEmpty().trim(),
+    body('password').isLength({ min: 8, max: 128 }),
+    body('name').isString().trim().isLength({ min: 1, max: 80 }),
     validate
   ],
   signup
@@ -21,7 +21,7 @@ router.post(
   '/login',
   [
     body('email').isEmail().normalizeEmail(),
-    body('password').notEmpty(),
+    body('password').isString().isLength({ min: 1, max: 128 }),
     validate
   ],
   login

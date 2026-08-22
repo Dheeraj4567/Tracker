@@ -1,101 +1,53 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { analyticsAPI } from '../services/api';
+import { useAuthStore } from '../store/authStore';
+import { MetricCard, PageHeader, StatePanel } from '../components/ui/Primitives';
 
 const Dashboard = () => {
+  const user = useAuthStore((state) => state.user);
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  useEffect(() => {
-    fetchDashboard();
-  }, []);
-
-  const fetchDashboard = async () => {
+  const load = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
+    setError(null);
     try {
       const response = await analyticsAPI.getDashboard();
       setDashboard(response.data.data);
-    } catch (error) {
-      console.error('Failed to fetch dashboard:', error);
+    } catch (caught) {
+      setError(caught.response?.data?.message || caught.message || 'Unable to load today’s summary');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  if (loading) {
-    return <div className="text-center py-8">Loading...</div>;
-  }
+  useEffect(() => { load(); }, [load]);
+
+  const today = dashboard?.today ?? {};
+  const goals = dashboard?.goals ?? {};
+  const progress = dashboard?.progress ?? {};
 
   return (
-    <div>
-      <h1 className="text-3xl font-bold text-gray-900 mb-8">Today's Summary</h1>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Steps</h3>
-          <p className="text-3xl font-bold text-gray-900">{dashboard?.today?.steps || 0}</p>
-          <p className="text-sm text-gray-600 mt-1">
-            Goal: {dashboard?.goals?.stepsTarget || 10000}
-          </p>
-          <div className="mt-4 bg-gray-200 rounded-full h-2">
-            <div
-              className="bg-primary h-2 rounded-full"
-              style={{ width: `${Math.min(dashboard?.progress?.steps || 0, 100)}%` }}
-            />
-          </div>
+    <>
+      <PageHeader
+        eyebrow={`Session ${new Date().toLocaleDateString()}`}
+        title={`${user?.name?.split(' ')[0] ?? 'Train'}, recover, repeat`}
+        description="A live read of movement, nutrition, and workload connected to your logged training day."
+        action={<Link to="/workouts" className="btn-base btn-volt">Log workout</Link>}
+      />
+      <StatePanel loading={loading} error={error} onRetry={load}>
+        <div className="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <MetricCard label="Steps" value={today.steps ?? 0} target={goals.stepsTarget} progress={Number(progress.steps)} />
+          <MetricCard label="Protein" value={Number(today.protein || 0).toFixed(1)} unit="g" target={goals.proteinTarget} progress={Number(progress.protein)} />
+          <MetricCard label="Calories" value={today.calories ?? 0} target={goals.calorieTarget} progress={Number(progress.calories)} />
+          <MetricCard label="Burned" value={today.caloriesBurned ?? 0} unit="kcal" />
+          <MetricCard label="Active time" value={today.workoutTime ?? 0} unit="min" />
+          <MetricCard label="Weight" value={today.weight ?? '—'} unit={today.weight ? 'kg' : ''} target={goals.targetWeight} />
         </div>
-
-        <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Protein</h3>
-          <p className="text-3xl font-bold text-gray-900">
-            {dashboard?.today?.protein?.toFixed(1) || 0}g
-          </p>
-          <p className="text-sm text-gray-600 mt-1">
-            Goal: {dashboard?.goals?.proteinTarget || 150}g
-          </p>
-          <div className="mt-4 bg-gray-200 rounded-full h-2">
-            <div
-              className="bg-green-500 h-2 rounded-full"
-              style={{ width: `${Math.min(dashboard?.progress?.protein || 0, 100)}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Calories</h3>
-          <p className="text-3xl font-bold text-gray-900">{dashboard?.today?.calories || 0}</p>
-          <p className="text-sm text-gray-600 mt-1">
-            Goal: {dashboard?.goals?.calorieTarget || 2000}
-          </p>
-          <div className="mt-4 bg-gray-200 rounded-full h-2">
-            <div
-              className="bg-yellow-500 h-2 rounded-full"
-              style={{ width: `${Math.min(dashboard?.progress?.calories || 0, 100)}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-sm font-medium text-gray-500 mb-2">Calories Burned</h3>
-          <p className="text-3xl font-bold text-gray-900">
-            {dashboard?.today?.caloriesBurned || 0}
-          </p>
-          <p className="text-sm text-gray-600 mt-1">
-            Workout Time: {dashboard?.today?.workoutTime || 0} min
-          </p>
-        </div>
-
-        {dashboard?.today?.weight && (
-          <div className="bg-white rounded-lg shadow p-6">
-            <h3 className="text-sm font-medium text-gray-500 mb-2">Weight</h3>
-            <p className="text-3xl font-bold text-gray-900">{dashboard.today.weight} kg</p>
-            {dashboard?.goals?.targetWeight && (
-              <p className="text-sm text-gray-600 mt-1">
-                Goal: {dashboard.goals.targetWeight} kg
-              </p>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+      </StatePanel>
+    </>
   );
 };
 

@@ -2,102 +2,68 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { authAPI } from '../services/api';
+import { Field } from '../components/ui/Primitives';
+import { validateLogin } from '../utils/validation';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const setAuth = useAuthStore((state) => state.setAuth);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError('');
-    setLoading(true);
+    const nextErrors = validateLogin({ email, password });
+    setFieldErrors(nextErrors);
+    if (Object.keys(nextErrors).length) return;
 
+    setLoading(true);
     try {
       const response = await authAPI.login({ email, password });
       const { user, token } = response.data.data;
       setAuth(user, token);
-      localStorage.setItem('token', token);
-      navigate('/');
-    } catch (err) {
-      setError(err.response?.data?.message || 'Login failed');
+      navigate('/', { replace: true });
+    } catch (caught) {
+      setError(caught.response?.data?.message || 'Login failed. Check your connection and try again.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Welcome Back
-          </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
-            Sign in to continue tracking your fitness
-          </p>
+    <div className="grid min-h-screen lg:grid-cols-[minmax(0,1fr)_520px]">
+      <section className="relative hidden overflow-hidden p-12 lg:flex lg:flex-col">
+        <p className="eyebrow">Pulse / Forge</p>
+        <h1 className="page-heading mt-6 max-w-3xl">Own every rep</h1>
+        <p className="mt-5 max-w-md text-lg leading-relaxed text-mist">A precision training console for nutrition, body composition, and daily movement.</p>
+        <div className="stagger mt-auto grid gap-4 sm:grid-cols-2">
+          {['Nutrition telemetry', 'Training load', 'Body trends', 'Goal tracking'].map((item) => (
+            <article key={item} className="section-card !rounded-2xl">
+              <p className="text-lg font-semibold">{item}</p>
+            </article>
+          ))}
         </div>
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded">
-              {error}
-            </div>
-          )}
-          <div className="rounded-md shadow-sm -space-y-px">
-            <div>
-              <label htmlFor="email" className="sr-only">
-                Email address
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm"
-                placeholder="Email address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            <div>
-              <label htmlFor="password" className="sr-only">
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                required
-                className="appearance-none rounded-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-primary focus:border-primary focus:z-10 sm:text-sm"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
+      </section>
+      <section className="flex items-center justify-center px-5 py-10 sm:px-10">
+        <form className="auth-panel w-full max-w-md p-7 sm:p-9" onSubmit={handleSubmit} noValidate>
+          <p className="eyebrow">Welcome back</p>
+          <h2 className="font-display mt-4 text-4xl uppercase leading-none">Sign in</h2>
+          <p className="mt-3 text-sm text-mist">Enter your credentials to open your performance dashboard.</p>
+          <div className="mt-8 grid gap-5">
+            <Field id="email" label="Email" type="email" autoComplete="email" placeholder="athlete@example.com" error={fieldErrors.email} value={email} onChange={(event) => setEmail(event.target.value)} />
+            <Field id="password" label="Password" type="password" autoComplete="current-password" error={fieldErrors.password} value={password} onChange={(event) => setPassword(event.target.value)} />
           </div>
-
-          <div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50"
-            >
-              {loading ? 'Signing in...' : 'Sign in'}
-            </button>
-          </div>
-
-          <div className="text-center">
-            <Link to="/signup" className="text-primary hover:text-primary-dark">
-              Don't have an account? Sign up
-            </Link>
-          </div>
+          {error ? <p className="form-error mt-6" role="alert">{error}</p> : null}
+          <button type="submit" className="btn-base btn-volt mt-8 w-full" disabled={loading}>{loading ? 'Signing in...' : 'Enter console'}</button>
+          <p className="mt-7 text-center text-sm text-mist">
+            No account? <Link to="/signup" className="font-semibold text-volt underline-offset-4 hover:underline">Create one</Link>
+          </p>
         </form>
-      </div>
+      </section>
     </div>
   );
 };

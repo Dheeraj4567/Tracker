@@ -1,5 +1,8 @@
 import { supabase } from '../config/supabase.js';
 import { logger } from '../config/logger.js';
+import { AppError } from '../middleware/errorHandler.js';
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export const logMeal = async (req, res, next) => {
   try {
@@ -66,7 +69,7 @@ export const getMeals = async (req, res, next) => {
       .eq('user_id', userId)
       .order('date', { ascending: false })
       .order('time', { ascending: false })
-      .limit(limit);
+      .limit(Number(limit));
 
     if (startDate) {
       query = query.gte('date', startDate);
@@ -179,6 +182,10 @@ export const deleteMeal = async (req, res, next) => {
   try {
     const { id } = req.params;
     const userId = req.user.id;
+
+    if (!UUID_PATTERN.test(id)) {
+      throw new AppError('Invalid meal id', 400);
+    }
 
     const { error } = await supabase
       .from('meals')

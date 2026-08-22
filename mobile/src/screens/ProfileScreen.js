@@ -1,11 +1,24 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { Alert, StyleSheet, Text, View } from 'react-native';
 import { useAuthStore } from '../store/authStore';
+import Button from '../components/Button';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
 
 const ProfileScreen = () => {
   const { user, logout } = useAuthStore();
+  const [signingOut, setSigningOut] = useState(false);
+
+  const signOut = async () => {
+    setSigningOut(true);
+    try {
+      await logout();
+    } catch {
+      Alert.alert('Sign out failed', 'Please try again');
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -13,9 +26,7 @@ const ProfileScreen = () => {
       <Text style={styles.subtitle}>{user?.name}</Text>
       <Text style={styles.email}>{user?.email}</Text>
 
-      <TouchableOpacity style={styles.button} onPress={logout}>
-        <Text style={styles.buttonText}>Logout</Text>
-      </TouchableOpacity>
+    <Button title={signingOut ? 'Signing out...' : 'Sign out'} variant="outline" onPress={signOut} loading={signingOut} />
     </View>
   );
 };
@@ -43,19 +54,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.textSecondary,
     marginBottom: spacing.xl,
-  },
-  button: {
-    backgroundColor: colors.error,
-    padding: spacing.md,
-    borderRadius: 8,
-    marginTop: spacing.lg,
-    minWidth: 200,
-    alignItems: 'center',
-  },
-  buttonText: {
-    color: colors.white,
-    fontSize: 16,
-    fontWeight: '600',
   },
 });
 

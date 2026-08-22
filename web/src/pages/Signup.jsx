@@ -2,144 +2,57 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { authAPI } from '../services/api';
+import { Field } from '../components/ui/Primitives';
+import { validateSignup } from '../utils/validation';
 
 const Signup = () => {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' });
+  const [errors, setErrors] = useState({});
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const setAuth = useAuthStore((state) => state.setAuth);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const update = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }));
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError('');
-
-    if (password !== confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
-
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters');
-      return;
-    }
+    const nextErrors = validateSignup(form);
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length) return;
 
     setLoading(true);
-
     try {
-      const response = await authAPI.signup({ name, email, password });
+      const response = await authAPI.signup({ name: form.name.trim(), email: form.email, password: form.password });
       const { user, token } = response.data.data;
       setAuth(user, token);
-      localStorage.setItem('token', token);
-      navigate('/');
-    } catch (err) {
-      setError(err.response?.data?.message || 'Signup failed');
+      navigate('/', { replace: true });
+    } catch (caught) {
+      setError(caught.response?.data?.message || 'Signup failed. Try again in a moment.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
-        <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            Create Account
-          </h2>
-          <p className="mt-2 text-center text-sm text-gray-600">
-            Start your fitness journey today
-          </p>
+    <div className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-10">
+      <form className="auth-panel w-full max-w-xl p-7 sm:p-9" onSubmit={handleSubmit} noValidate>
+        <p className="eyebrow">Start protocol</p>
+        <h1 className="font-display mt-4 text-[clamp(2.5rem,6vw,3.8rem)] uppercase leading-[0.88]">Build your base</h1>
+        <p className="mt-4 text-sm leading-relaxed text-mist">One account connects meals, workouts, weight trends, and goal analytics.</p>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2">
+          <div className="sm:col-span-2"><Field id="name" label="Full name" required error={errors.name} value={form.name} onChange={update('name')} /></div>
+          <div className="sm:col-span-2"><Field id="email" label="Email" type="email" autoComplete="email" required error={errors.email} value={form.email} onChange={update('email')} /></div>
+          <Field id="password" label="Password" type="password" autoComplete="new-password" hint="Minimum 8 characters" required error={errors.password} value={form.password} onChange={update('password')} />
+          <Field id="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" required error={errors.confirmPassword} value={form.confirmPassword} onChange={update('confirmPassword')} />
         </div>
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded">
-              {error}
-            </div>
-          )}
-          <div className="rounded-md shadow-sm space-y-4">
-            <div>
-              <label htmlFor="name" className="sr-only">
-                Full Name
-              </label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                required
-                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
-                placeholder="Full Name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            </div>
-            <div>
-              <label htmlFor="email" className="sr-only">
-                Email address
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
-                placeholder="Email address"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </div>
-            <div>
-              <label htmlFor="password" className="sr-only">
-                Password
-              </label>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
-                placeholder="Password (min 8 characters)"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-            <div>
-              <label htmlFor="confirmPassword" className="sr-only">
-                Confirm Password
-              </label>
-              <input
-                id="confirmPassword"
-                name="confirmPassword"
-                type="password"
-                required
-                className="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
-                placeholder="Confirm Password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div>
-            <button
-              type="submit"
-              disabled={loading}
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary disabled:opacity-50"
-            >
-              {loading ? 'Creating Account...' : 'Sign up'}
-            </button>
-          </div>
-
-          <div className="text-center">
-            <Link to="/login" className="text-primary hover:text-primary-dark">
-              Already have an account? Sign in
-            </Link>
-          </div>
-        </form>
-      </div>
+        {error ? <p className="form-error mt-6" role="alert">{error}</p> : null}
+        <button type="submit" className="btn-base btn-volt mt-8 w-full" disabled={loading}>{loading ? 'Creating account...' : 'Initialize profile'}</button>
+        <p className="mt-7 text-center text-sm text-mist">
+          Already training? <Link to="/login" className="font-semibold text-volt underline-offset-4 hover:underline">Sign in</Link>
+        </p>
+      </form>
     </div>
   );
 };
